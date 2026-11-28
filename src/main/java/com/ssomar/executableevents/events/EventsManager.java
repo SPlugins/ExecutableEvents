@@ -41,7 +41,7 @@ public class EventsManager {
 
             if (!executableEvent.getEnabled().getValue()) continue;
 
-            if (!isValidWorld(world, executableEvent)) continue;
+            if (world != null && !isValidWorld(world, executableEvent)) continue;
 
             SsomarDev.testMsg("activeOption - isValidWorld >> " + executableEvent.getId(), DEBUG);
 
@@ -59,7 +59,9 @@ public class EventsManager {
      * activators whose listener never calls setPlayer/setWorld (ENTITY_TARGET_PLAYER,
      * ENTITY_TARGET_ENTITY, most custom entity/block events...). Order: explicit world,
      * player, entity, block, target player, target entity, target block, projectile,
-     * and only then the default world (server-wide events that have no world at all).
+     * and null for the server-wide events that have no world at all (CUSTOM_TRIGGER run by the console, server events):
+     * disabledWorlds can't apply to them. Before 28/11 the default world was returned, so `disabledWorlds: [world]` blocked
+     * every custom trigger run without a player (syptitan, 25/11; regression of EE#17).
      */
     public static World resolveWorld(EventInfo eInfo) {
         if (eInfo.getWorld() != null && eInfo.getWorld().isPresent()) return eInfo.getWorld().get();
@@ -70,7 +72,7 @@ public class EventsManager {
         if (eInfo.getTargetEntity() != null && eInfo.getTargetEntity().isPresent()) return eInfo.getTargetEntity().get().getWorld();
         if (eInfo.getTargetBlock() != null && eInfo.getTargetBlock().isPresent()) return eInfo.getTargetBlock().get().getWorld();
         if (eInfo.getProjectile() != null && eInfo.getProjectile().isPresent()) return eInfo.getProjectile().get().getWorld();
-        return Bukkit.getWorlds().get(0);
+        return null;
     }
 
     public boolean isValidWorld(World actual, ExecutableEvent item) {
