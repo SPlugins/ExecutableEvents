@@ -1,0 +1,15 @@
+# Example: a player who kills a zombie gets an emerald. Disabled until you set "enabled: true"
+# (or switch it on in /ee editor). Delete this file if you don't need it.
+enabled: false
+editorIcon: EMERALD
+name: '&eZombie bounty (example)'
+disabledWorlds: []
+activators:
+  activator0:
+    name: '&eOn zombie kill'
+    option: PLAYER_KILL_ENTITY
+    detailedEntities:
+    - ZOMBIE
+    commands:
+    - give %player% emerald 1
+    - SENDMESSAGE &a+1 emerald &7for the zombie
