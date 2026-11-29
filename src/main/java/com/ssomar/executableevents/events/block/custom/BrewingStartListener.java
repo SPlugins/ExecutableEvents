@@ -14,8 +14,18 @@ public class BrewingStartListener implements Listener {
     public void BrewingStartEvent(BrewingStartEvent e) {
         EventInfo eInfo = new EventInfo(e);
         eInfo.setBlock(Optional.of(e.getBlock()));
-        eInfo.getPlaceholders().put("%brewing_time%", String.valueOf(e.getBrewingTime()));
-        eInfo.getPlaceholders().put("%recipe_time%", String.valueOf(e.getRecipeBrewTime()));
+        int brewingTime;
+        int recipeTime;
+        try {
+            brewingTime = e.getBrewingTime();
+            recipeTime = e.getRecipeBrewTime();
+        } catch (NoSuchMethodError spigot) {
+            // Paper only: Spigot has a single total brew time
+            brewingTime = e.getTotalBrewTime();
+            recipeTime = brewingTime;
+        }
+        eInfo.getPlaceholders().put("%brewing_time%", String.valueOf(brewingTime));
+        eInfo.getPlaceholders().put("%recipe_time%", String.valueOf(recipeTime));
         eInfo.setOption(Option.BREWING_START);
         EventsManager.getInstance().activeOption(eInfo);
     }
