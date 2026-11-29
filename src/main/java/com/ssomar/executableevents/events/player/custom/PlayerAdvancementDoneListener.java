@@ -24,6 +24,14 @@ public class PlayerAdvancementDoneListener implements Listener {
                 advancement = PlainTextComponentSerializer.plainText().serialize(e.getAdvancement().getDisplay().displayName());
                 // remove the brackets
                 advancement = advancement.substring(1, advancement.length() - 1);
+            } catch (NoSuchMethodError | NoClassDefFoundError spigot) {
+                // getDisplay() returns Paper's AdvancementDisplay; Spigot has its own with getTitle()
+                try {
+                    Object display = org.bukkit.advancement.Advancement.class.getMethod("getDisplay").invoke(e.getAdvancement());
+                    if (display != null) advancement = String.valueOf(display.getClass().getMethod("getTitle").invoke(display));
+                } catch (Exception ignored) {
+                    // no display (recipe advancement): keep "null"
+                }
             } catch (Exception exception) {
                 // should never happen
                 SCore.plugin.getLogger().info(exception.getStackTrace().toString());
