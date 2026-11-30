@@ -1,0 +1,12 @@
+# Example: a message for each player who joins. Disabled until you set "enabled: true"
+# (or switch it on in /ee editor). Delete this file if you don't need it.
+enabled: false
+editorIcon: PAPER
+name: '&eWelcome message (example)'
+disabledWorlds: []
+activators:
+  activator0:
+    name: '&eOn join'
+    option: PLAYER_CONNECTION
+    commands:
+    - SENDMESSAGE &6Welcome &e%player% &6!

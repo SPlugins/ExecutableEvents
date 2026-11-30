@@ -626,7 +626,9 @@ public class ActivatorEEFeature extends SActivator<ActivatorEEFeature, Activator
 
         if (Option.getOptionWithBlockSt().contains(optionFeature.getValue()) && block != null) {
             actionInfo.setBlock(block);
-            actionInfo.setOldBlockMaterialName(oldMaterial.toString());
+            /* most listeners of block options give no old material: the block is unchanged, its own type is the right one.
+               Without this fallback the activator ended here with a NullPointerException and its blockCommands never ran. */
+            actionInfo.setOldBlockMaterialName((oldMaterial != null ? oldMaterial : block.getType()).toString());
             blockCommands.runCommands(actionInfo, executableEvent.getDisplayName().getValue().orElse(""));
         }
 

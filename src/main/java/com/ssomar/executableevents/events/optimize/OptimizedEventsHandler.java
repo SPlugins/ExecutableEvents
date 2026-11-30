@@ -11,6 +11,8 @@ import com.ssomar.executableevents.events.player.custom.*;
 import com.ssomar.executableevents.events.player.itemsadder.ItemsAdderPlayerBlockBreakListener;
 import com.ssomar.executableevents.events.player.lands.PlayerEnterLandsEventEI;
 import com.ssomar.executableevents.events.player.lands.PlayerLeaveLandsEventEI;
+import com.ssomar.executableevents.events.player.plot.PlayerEnterPlotEventEI;
+import com.ssomar.executableevents.events.player.plot.PlayerLeavePlotEventEI;
 import com.ssomar.executableevents.events.raid.RaidFinishListener;
 import com.ssomar.executableevents.events.raid.RaidTriggerListener;
 import com.ssomar.executableevents.events.raid.RaidWaveListener;
@@ -18,6 +20,9 @@ import com.ssomar.executableevents.events.server.BroadcastMessageListener;
 import com.ssomar.executableevents.events.server.MapInitializeListener;
 import com.ssomar.executableevents.events.server.PluginDisableListener;
 import com.ssomar.executableevents.events.server.PluginEnableListener;
+import com.ssomar.executableevents.events.server.RemoteServerCommandListener;
+import com.ssomar.executableevents.events.server.ServiceRegisterListener;
+import com.ssomar.executableevents.events.server.ServiceUnregisterListener;
 import com.ssomar.executableevents.events.vehicle.VehicleCreateListener;
 import com.ssomar.executableevents.events.vehicle.VehicleDamageListener;
 import com.ssomar.executableevents.events.vehicle.VehicleDestroyListener;
@@ -27,6 +32,8 @@ import com.ssomar.executableevents.events.weather.custom.WeatherChangeListener;
 import com.ssomar.executableevents.events.world.custom.ChunkLoadListener;
 import com.ssomar.executableevents.events.world.custom.ChunkUnLoadListener;
 import com.ssomar.executableevents.events.world.custom.PortalCreateListener;
+import com.ssomar.executableevents.events.world.custom.SpawnChangeListener;
+import com.ssomar.executableevents.events.world.custom.StructureGrowListener;
 import com.ssomar.executableevents.events.world.custom.WorldCycleListener;
 import com.ssomar.executableevents.executableevents.activators.Option;
 import com.ssomar.score.SCore;
@@ -73,6 +80,9 @@ public class OptimizedEventsHandler {
                 HandlerList.unregisterAll(couple.getElem2());
             }
         }
+        /* the keys are only there when PlotSquared is installed (see read) */
+        if (registered.containsKey(Option.PLAYER_ENTER_IN_HIS_PLOT)) plotHook(Option.PLAYER_ENTER_IN_HIS_PLOT, false);
+        if (registered.containsKey(Option.PLAYER_LEAVE_HIS_PLOT)) plotHook(Option.PLAYER_LEAVE_HIS_PLOT, false);
         init();
     }
 
@@ -412,6 +422,12 @@ public class OptimizedEventsHandler {
                     if (SCore.hasLands) mainListerner = new PlayerLeaveLandsEventEI();
                     break;
 
+                /* PlotSquared has its own event bus, no Bukkit listener: the hook is switched on here, off in reload() */
+                case PLAYER_ENTER_IN_HIS_PLOT:
+                case PLAYER_LEAVE_HIS_PLOT:
+                    if (SCore.hasPlotSquared && plotHook(o, true)) registered.put(o, new Couple<>(eventsName, (Listener) null));
+                    break;
+
                 case PLAYER_TELEPORT:
                     mainListerner = new PlayerTeleportListener();
                     break;
@@ -624,6 +640,15 @@ public class OptimizedEventsHandler {
                 case PLUGIN_ENABLE:
                     mainListerner = new PluginEnableListener();
                     break;
+                case REMOTE_SERVER_COMMAND:
+                    mainListerner = new RemoteServerCommandListener();
+                    break;
+                case SERVICE_REGISTER:
+                    mainListerner = new ServiceRegisterListener();
+                    break;
+                case SERVICE_UNREGISTER:
+                    mainListerner = new ServiceUnregisterListener();
+                    break;
 
                 case RAID_TRIGGER:
                     mainListerner = new RaidTriggerListener();
@@ -733,11 +758,33 @@ public class OptimizedEventsHandler {
                 case PORTAL_CREATE:
                     mainListerner = new PortalCreateListener();
                     break;
+                case SPAWN_CHANGE:
+                    mainListerner = new SpawnChangeListener();
+                    break;
+                case STRUCTURE_GROW:
+                    mainListerner = new StructureGrowListener();
+                    break;
             }
             if (mainListerner != null) {
                 ExecutableEvents.plugin.getPlugin().getServer().getPluginManager().registerEvents(mainListerner, ExecutableEvents.plugin.getPlugin());
                 registered.put(o, new Couple<>(eventsName, mainListerner));
             }
+        }
+    }
+
+    /**
+     * Switches a PlotSquared hook on or off. Only called when PlotSquared is installed: the hook classes use its API.
+     *
+     * @return false when the hook could not be set (PlotSquared too old or too new for this API)
+     */
+    private boolean plotHook(Option o, boolean active) {
+        try {
+            if (o == Option.PLAYER_ENTER_IN_HIS_PLOT) PlayerEnterPlotEventEI.setActive(active);
+            else PlayerLeavePlotEventEI.setActive(active);
+            return true;
+        } catch (Throwable t) {
+            ExecutableEvents.plugin.getPlugin().getServer().getLogger().warning("[ExecutableEvents] " + o + " can't be used with this version of PlotSquared: " + t);
+            return false;
         }
     }
 
