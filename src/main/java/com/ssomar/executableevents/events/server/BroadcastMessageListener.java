@@ -14,12 +14,9 @@ public class BroadcastMessageListener implements Listener {
     @EventHandler
     public void BroadcastMessageEvent(BroadcastMessageEvent e) {
         EventInfo eInfo = new EventInfo(e);
-        String message;
-        try {
-            message = String.valueOf(e.message());
-        } catch (NoSuchMethodError spigot) {
-            message = e.getMessage(); // message() (Adventure) is Paper only
-        }
+        /* getMessage() on Spigot and Paper: the text with its § colors. String.valueOf(e.message()) gave the toString() of the
+         * Adventure component on Paper (TextComponentImpl{content=...}), not the message (backlog c1129). */
+        String message = e.getMessage();
         eInfo.getPlaceholders().put("%message%", message);
         eInfo.getPlaceholders().put("%is_async%", String.valueOf(e.isAsynchronous()));
         eInfo.setOption(Option.BROADCAST_MESSAGE);
