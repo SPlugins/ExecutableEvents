@@ -4,7 +4,6 @@ main: com.ssomar.executableevents.ExecutableEvents
 api-version: 1.13
 author: Ssomar
 description: Customize all events that occurs on your server !
-#depend: [SCore]
 softdepend: [SCore, PlayerPoints, Vault, WorldGuard, PlaceholderAPI, IridiumSkyblock, HeadDatabase, NBTAPI, ProtocolLib, HeadDB, CustomCrafting, PlotSquared]
 commands:
   ee:
