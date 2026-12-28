@@ -16,6 +16,7 @@ import com.ssomar.score.commands.score.CommandsClassAbstract;
 import com.ssomar.score.commands.score.PathCommand;
 import com.ssomar.score.commands.score.clear.ClearCommand;
 import com.ssomar.score.commands.score.clear.ClearType;
+import com.ssomar.score.features.custom.activators.activator.SActivator;
 import com.ssomar.score.sobject.menu.NewSObjectsManagerEditor;
 import com.ssomar.score.sobject.sactivator.EventInfo;
 import com.ssomar.score.sobject.sactivator.OptionGlobal;
@@ -54,6 +55,7 @@ public class CommandsClass extends CommandsClassAbstract<SExecutableEvents> {
         addCommand("actionbar");
         addCommand("delete");
         addCommand("run-custom-trigger");
+        addCommand("list");
 
         pathCommand = new PathCommand<>(getSPlugin(), ExecutableEventsManager.getInstance());
         addCommands(pathCommand.getCommands());
@@ -261,6 +263,27 @@ public class CommandsClass extends CommandsClassAbstract<SExecutableEvents> {
 
                 EventsManager.getInstance().activeOption(eInfo);
 
+                break;
+            case "list":
+                String filter = args.length > 0 ? args[0].toLowerCase() : "";
+                List<ExecutableEvent> listed = new ArrayList<>();
+                for (ExecutableEvent event : ExecutableEventsManager.getInstance().getLoadedObjects()) {
+                    if (event.getId().toLowerCase().contains(filter)) listed.add(event);
+                }
+                listed.sort(Comparator.comparing(event -> event.getId().toLowerCase()));
+
+                if (listed.isEmpty()) {
+                    getSm().sendMessage(sender, StringConverter.coloredString("&c"+getSPlugin().getNameWithBrackets()+" &cNo event found" + (filter.isEmpty() ? "" : " with &6" + filter + " &cin its ID")));
+                    break;
+                }
+                getSm().sendMessage(sender, StringConverter.coloredString(getSPlugin().getNameDesign()+" &7Events: &e" + listed.size()));
+                for (ExecutableEvent event : listed) {
+                    StringBuilder line = new StringBuilder("&8- &e" + event.getId() + " " + (event.getEnabled().getValue() ? "&aenabled" : "&cdisabled") + " &7activators:");
+                    for (SActivator activator : event.getActivators().getActivators().values()) {
+                        line.append(" &f").append(activator.getId()).append(" &7(").append(activator.getOption().getName()).append(")");
+                    }
+                    getSm().sendMessage(sender, StringConverter.coloredString(line.toString()));
+                }
                 break;
             default:
                 pathCommand.run(sender, command, args, typedCommand);
